@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Gestion Chantier Bois & Braise</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
-<script src="https://unpkg.com"></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 10px; font-size: 15px; }
@@ -52,20 +51,18 @@
   <button id="tab-paie" onclick="switchTab('paie')">4. Équipe & Paie</button>
   <button id="tab-depenses" onclick="switchTab('depenses')">5. Dépenses & Tarifs</button>
 </div>
+
 <section id="view-dashboard">
   <button class="btn-pdf" onclick="genererPDF()">📄 Générer & Télécharger le Rapport PDF</button>
-
   <div class="card">
-    <h3 style="margin-top:0; color:#065f46;">🌲 Stock Physique Actuel sur Terrain (En attente d'évacuation)</h3>
+    <h3 style="margin-top:0; color:#065f46;">🌲 Stock Physique Actuel sur Terrain</h3>
     <div id="grille-stock-terrain" class="grid3" style="margin-bottom:0;"></div>
   </div>
-
   <div class="grid3">
     <div class="card">Dépenses <span class="nom-pat-a">Patron A</span> <button class="btn btn-sm btn-gray" onclick="modifierNomPatron('A')">Modif.</button><br><strong id="stat-dep-a" style="font-size:18px;">0 FC</strong></div>
     <div class="card">Dépenses <span class="nom-pat-b">Patron B</span> <button class="btn btn-sm btn-gray" onclick="modifierNomPatron('B')">Modif.</button><br><strong id="stat-dep-b" style="font-size:18px;">0 FC</strong></div>
     <div class="card">Écart Dépenses<br><strong id="stat-dep-diff" style="color:#065f46; font-size:14px;">Équilibre (0 FC)</strong></div>
   </div>
-
   <div class="card">
     <h3 style="margin-top:0;">Détail Parts (50/50) & Différences Transport</h3>
     <table>
@@ -73,13 +70,11 @@
       <tbody id="table-parts-body"></tbody>
     </table>
   </div>
-
   <div class="card">
     <h3 style="margin-top:0;">Historique Journalier Automatique (Par Jour)</h3>
     <div id="historique-global"></div>
   </div>
 </section>
-
 <section id="view-production" class="hidden">
   <div class="grid2">
     <div class="card">
@@ -150,9 +145,8 @@
   </div>
 </section>
 <script>
-const SUPABASE_URL = "https://mvaqmlddamkelnymxlli.supabase.co";
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12YXFtbGRkYW1rZWxueW14bGxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1OTg0NzgsImV4cCI6MjExMjE3NDQ3OH0.UrbrmL6GCjYx1wNzElnXm-L6XYwjfGvd5v0H9fKeNgk";
-const supabaseClient = (SUPABASE_URL.startsWith("http") && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 const STORAGE_KEY = 'chantier_bois_braise_v1';
 const defaultData = {
@@ -183,48 +177,38 @@ const defaultData = {
   journalGlobal: []
 };
 
-function chargerDonnees() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
-  } catch (e) { return JSON.parse(JSON.stringify(defaultData)); }
-}
-
-let appData = chargerDonnees();
+let appData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || JSON.parse(JSON.stringify(defaultData));
 const fc = n => n.toLocaleString('fr-FR') + ' FC';
 
 async function chargerDepuisSupabase() {
-  if (!supabaseClient) return;
   try {
-    const { data } = await supabaseClient.from('chantier_etat').select('data').eq('id', 'principal').single();
-    if (data && data.data) { appData = data.data; localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); renderAll(); }
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/chantier_etat?id=eq.principal&select=data`, {
+      headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
+    });
+    const rows = await res.json();
+    if (rows && rows[0] && rows[0].data) {
+      appData = rows[0].data;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      renderAll();
+    }
   } catch (e) {}
 }
 
 async function save() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
   renderAll();
-  if (!supabaseClient) return;
   const el = document.getElementById('etat-reseau');
   el.textContent = "⏳ Synchro...";
   try {
-    const { error } = await supabaseClient.from('chantier_etat').upsert({ id: 'principal', data: appData, updated_at: new Date() });
-    if (!error) { el.textContent = "🟢 Synchronisé Cloud"; el.style.background = "#dcfce7"; el.style.color = "#166534"; }
-  } catch (e) { el.textContent = "🟠 Hors-ligne (Sauvé tél.)"; }
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/chantier_etat`, {
+      method: "POST",
+      headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates" },
+      body: JSON.stringify({ id: "principal", data: appData, updated_at: new Date().toISOString() })
+    });
+    if (res.ok) { el.textContent = "🟢 Synchronisé Cloud"; el.style.background = "#dcfce7"; el.style.color = "#166534"; }
+    else { alert("Erreur Supabase : " + await res.text()); }
+  } catch (e) { el.textContent = "🟠 Hors-ligne (Sauvé tél.)"; el.style.background = "#ffedd5"; el.style.color = "#9a3412"; }
 }
-
-function majStatutReseau() {
-  const el = document.getElementById('etat-reseau');
-  if (navigator.onLine) {
-    el.textContent = supabaseClient ? "🟢 En ligne (Cloud)" : "🟢 En ligne (Local)";
-    el.style.background = "#dcfce7"; el.style.color = "#166534";
-  } else {
-    el.textContent = "🟠 Hors-ligne (Sauvé tél.)";
-    el.style.background = "#ffedd5"; el.style.color = "#9a3412";
-  }
-}
-window.addEventListener('online', majStatutReseau);
-window.addEventListener('offline', majStatutReseau);
 
 function getDateJour() { return new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }); }
 function getHeure() { return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
@@ -236,9 +220,7 @@ function logGlobal(txt, meta = null) {
 
 function supprimerJournalGlobal(id) {
   const j = appData.journalGlobal.find(x => x.id === id);
-  if (!j) return;
-  if (!confirm("Supprimer cette opération et annuler son effet sur les stocks, dépenses et salaires ?")) return;
-
+  if (!j || !confirm("Supprimer et annuler son effet sur les stocks, dépenses et salaires ?")) return;
   if (j.meta) {
     const m = j.meta;
     if (m.type === 'prod') {
@@ -246,11 +228,9 @@ function supprimerJournalGlobal(id) {
       if (w) w.gains = Math.max(0, w.gains - m.total);
       if (appData.stocks[m.prod]) appData.stocks[m.prod].produit = Math.max(0, appData.stocks[m.prod].produit - m.qte);
       if (m.prodId) appData.historiqueProd = appData.historiqueProd.filter(h => h.id !== m.prodId);
-    } else if (m.type === 'transport') {
-      if (appData.stocks[m.prod]) {
-        if (m.patronKey === 'A') appData.stocks[m.prod].prisA = Math.max(0, appData.stocks[m.prod].prisA - m.qte);
-        else appData.stocks[m.prod].prisB = Math.max(0, appData.stocks[m.prod].prisB - m.qte);
-      }
+    } else if (m.type === 'transport' && appData.stocks[m.prod]) {
+      if (m.patronKey === 'A') appData.stocks[m.prod].prisA = Math.max(0, appData.stocks[m.prod].prisA - m.qte);
+      else appData.stocks[m.prod].prisB = Math.max(0, appData.stocks[m.prod].prisB - m.qte);
     } else if (m.type === 'jour') {
       const w = appData.personnel.find(p => p.id === m.workerId);
       if (w) w.gains = Math.max(0, w.gains - m.montant);
@@ -258,14 +238,13 @@ function supprimerJournalGlobal(id) {
       const w = appData.personnel.find(p => p.id === m.workerId);
       if (w) w.avances = Math.max(0, w.avances - m.montant);
       if (m.depId) appData.depenses = appData.depenses.filter(d => d.id !== m.depId);
-    } else if (m.type === 'depense') {
-      if (m.depId) appData.depenses = appData.depenses.filter(d => d.id !== m.depId);
+    } else if (m.type === 'depense' && m.depId) {
+      appData.depenses = appData.depenses.filter(d => d.id !== m.depId);
     }
   }
   appData.journalGlobal = appData.journalGlobal.filter(x => x.id !== id);
   save();
 }
-
 function modifierJournalGlobal(id) {
   const j = appData.journalGlobal.find(x => x.id === id);
   if (!j) return;
@@ -298,9 +277,7 @@ function modifierJournalGlobal(id) {
         const w = appData.personnel.find(p => p.id === m.workerId);
         if (w) w.avances = Math.max(0, w.avances - m.montant + nMontant);
         j.texte = `Avance : ${appData.patrons[m.patronKey]} a avancé ${fc(nMontant)} à ${w ? w.nom : ''}`;
-      } else {
-        j.texte = `Dépense ${appData.patrons[m.patronKey]} : ${m.motif} (${fc(nMontant)})`;
-      }
+      } else { j.texte = `Dépense ${appData.patrons[m.patronKey]} : ${m.motif} (${fc(nMontant)})`; }
       const dep = appData.depenses.find(d => d.id === m.depId);
       if (dep) dep.montant = nMontant;
       m.montant = nMontant;
@@ -311,6 +288,7 @@ function modifierJournalGlobal(id) {
   }
   save();
 }
+
 function genererPDF() {
   const pA = appData.patrons.A, pB = appData.patrons.B;
   const depA = appData.depenses.filter(d => d.patronKey === "A").reduce((a, b) => a + b.montant, 0);
@@ -338,7 +316,6 @@ function modifierNomPatron(key) {
   const n = prompt(`Nouveau nom pour ${appData.patrons[key]} :`, appData.patrons[key]);
   if (n && n.trim()) { appData.patrons[key] = n.trim(); save(); }
 }
-
 function ajouterProductionBois() {
   const m = appData.personnel.find(p => p.id == document.getElementById('prod-machiniste').value);
   const t = appData.tarifs.find(x => x.id == document.getElementById('prod-tarif').value);
@@ -352,7 +329,6 @@ function ajouterProductionBois() {
   logGlobal(`Coupe Bois : ${m.nom} a produit ${q} ${t.label} (+${fc(total)})`, { type: 'prod', prodId, workerId: m.id, prod: t.label, qte: q, prixUnit: t.prix, total });
   document.getElementById('prod-qte').value = ''; save(); alert("Coupe enregistrée !");
 }
-
 function ajouterProductionBraise() {
   const w = appData.personnel.find(p => p.id == document.getElementById('braise-travailleur').value);
   const s = parseInt(document.getElementById('braise-sacs').value), p = parseInt(document.getElementById('braise-prix').value);
@@ -363,16 +339,8 @@ function ajouterProductionBraise() {
   logGlobal(`Braise : ${w.nom} a produit ${s} sacs (+${fc(total)})`, { type: 'prod', prodId, workerId: w.id, prod: "Sacs de Braise", qte: s, prixUnit: p, total });
   document.getElementById('braise-sacs').value = ''; save(); alert("Braise enregistrée !");
 }
-
-function modifierHistorique(id) {
-  const j = appData.journalGlobal.find(x => x.meta && x.meta.prodId === id);
-  if (j) return modifierJournalGlobal(j.id);
-}
-function supprimerHistorique(id) {
-  const j = appData.journalGlobal.find(x => x.meta && x.meta.prodId === id);
-  if (j) return supprimerJournalGlobal(j.id);
-}
-
+function modifierHistorique(id) { const j = appData.journalGlobal.find(x => x.meta && x.meta.prodId === id); if (j) return modifierJournalGlobal(j.id); }
+function supprimerHistorique(id) { const j = appData.journalGlobal.find(x => x.meta && x.meta.prodId === id); if (j) return supprimerJournalGlobal(j.id); }
 function ajouterTransport() {
   const key = document.getElementById('trans-patron').value, prod = document.getElementById('trans-produit').value, q = parseInt(document.getElementById('trans-qte').value);
   if (!q || q <= 0) return alert("Quantité invalide");
@@ -380,7 +348,6 @@ function ajouterTransport() {
   logGlobal(`Transport Camion : ${appData.patrons[key]} a chargé ${q} ${prod}`, { type: 'transport', patronKey: key, prod, qte: q });
   document.getElementById('trans-qte').value = ''; save(); switchTab('dashboard');
 }
-
 function modifierStock(prod) {
   const s = appData.stocks[prod];
   const nProd = prompt(`Total produit pour ${prod} :`, s.produit), nA = prompt(`Pris par ${appData.patrons.A} :`, s.prisA), nB = prompt(`Pris par ${appData.patrons.B} :`, s.prisB);
@@ -389,14 +356,12 @@ function modifierStock(prod) {
   if (nB !== null) s.prisB = parseInt(nB) || 0;
   save();
 }
-
 function pointerJournee(id) {
   const p = appData.personnel.find(x => x.id === id);
   p.gains += p.tauxJour;
   logGlobal(`Pointage Jour : ${p.nom} (+${fc(p.tauxJour)})`, { type: 'jour', workerId: p.id, montant: p.tauxJour });
   save();
 }
-
 function donnerAvance(id) {
   const p = appData.personnel.find(x => x.id === id);
   const m = parseInt(prompt(`Montant de l'avance pour ${p.nom} (en FC) :`));
@@ -447,9 +412,7 @@ function ajouterTarif() {
 }
 function modifierTarif(id) { const t = appData.tarifs.find(x => x.id === id); const nPrix = prompt(`Nouveau tarif pour ${t.label} (FC) :`, t.prix); if (nPrix !== null) { t.prix = parseInt(nPrix) || 0; save(); } }
 function supprimerTarif(id) { if (confirm("Supprimer ce tarif ?")) { appData.tarifs = appData.tarifs.filter(x => x.id !== id); save(); } }
-
 function renderAll() {
-  majStatutReseau();
   const pA = appData.patrons.A, pB = appData.patrons.B;
   document.querySelectorAll('.nom-pat-a').forEach(el => el.textContent = pA);
   document.querySelectorAll('.nom-pat-b').forEach(el => el.textContent = pB);
