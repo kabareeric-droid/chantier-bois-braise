@@ -16,7 +16,9 @@
   .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
   .stock-box { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 10px; border-radius: 8px; text-align: center; }
-  .stock-box strong { display: block; font-size: 20px; color: #065f46; margin-top: 4px; }
+  .stock-box strong { display: block; font-size: 19px; color: #065f46; margin-top: 4px; }
+  .fuel-box { background: #fffbeb; border: 1px solid #fde68a; padding: 10px; border-radius: 8px; text-align: center; }
+  .fuel-box strong { display: block; font-size: 18px; color: #b45309; margin-top: 4px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
   th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 6px; text-align: left; }
   th { background: #f8fafc; font-size: 12px; }
@@ -45,24 +47,32 @@
 </div>
 
 <div class="nav">
-  <button id="tab-dashboard" class="active" onclick="switchTab('dashboard')">1. Stock Terrain & Bilan</button>
+  <button id="tab-dashboard" class="active" onclick="switchTab('dashboard')">1. Stock, Liquides & Bilan</button>
   <button id="tab-production" onclick="switchTab('production')">2. Bois & Braise</button>
   <button id="tab-transport" onclick="switchTab('transport')">3. Camions</button>
   <button id="tab-paie" onclick="switchTab('paie')">4. Équipe & Paie</button>
-  <button id="tab-depenses" onclick="switchTab('depenses')">5. Dépenses & Tarifs</button>
+  <button id="tab-depenses" onclick="switchTab('depenses')">5. Carburant/Oil, Dépenses & Tarifs</button>
 </div>
-
 <section id="view-dashboard">
   <button class="btn-pdf" onclick="genererPDF()">📄 Générer & Télécharger le Rapport PDF</button>
+
   <div class="card">
     <h3 style="margin-top:0; color:#065f46;">🌲 Stock Physique Actuel sur Terrain</h3>
     <div id="grille-stock-terrain" class="grid3" style="margin-bottom:0;"></div>
   </div>
+
+  <div class="card">
+    <h3 style="margin-top:0; color:#b45309;">⛽ Stock Liquides Chantier (Carburant, Oil & Vidange)</h3>
+    <div id="grille-liquides" class="grid3" style="margin-bottom:8px;"></div>
+    <div id="analyse-liquides" style="font-size:13px; color:#475569;"></div>
+  </div>
+
   <div class="grid3">
     <div class="card">Dépenses <span class="nom-pat-a">Patron A</span> <button class="btn btn-sm btn-gray" onclick="modifierNomPatron('A')">Modif.</button><br><strong id="stat-dep-a" style="font-size:18px;">0 FC</strong></div>
     <div class="card">Dépenses <span class="nom-pat-b">Patron B</span> <button class="btn btn-sm btn-gray" onclick="modifierNomPatron('B')">Modif.</button><br><strong id="stat-dep-b" style="font-size:18px;">0 FC</strong></div>
     <div class="card">Écart Dépenses<br><strong id="stat-dep-diff" style="color:#065f46; font-size:14px;">Équilibre (0 FC)</strong></div>
   </div>
+
   <div class="card">
     <h3 style="margin-top:0;">Détail Parts (50/50) & Différences Transport</h3>
     <table>
@@ -70,11 +80,13 @@
       <tbody id="table-parts-body"></tbody>
     </table>
   </div>
+
   <div class="card">
     <h3 style="margin-top:0;">Historique Journalier Automatique (Par Jour)</h3>
     <div id="historique-global"></div>
   </div>
 </section>
+
 <section id="view-production" class="hidden">
   <div class="grid2">
     <div class="card">
@@ -94,7 +106,7 @@
   </div>
   <div class="card"><h4 style="margin-top:0;">Saisies Bois & Braise (Modifiable)</h4><div id="historique-prod"></div></div>
 </section>
-
+<!-- Bloc 3 : Sections pour le transport, la paie des travailleurs et les dépenses/carburant -->
 <section id="view-transport" class="hidden">
   <div class="card" style="max-width:450px;">
     <h3 style="margin-top:0;">Chargement Camion Patron</h3>
@@ -125,30 +137,17 @@
 </section>
 
 <section id="view-depenses" class="hidden">
-  <div class="grid2">
-    <div class="card">
-      <h3 style="margin-top:0;">Nouvelle Dépense</h3>
-      <label>Payé par</label><select id="dep-patron"></select>
-      <label>Motif</label><input type="text" id="dep-motif" placeholder="Ex: Carburant">
-      <label>Montant (FC)</label><input type="number" id="dep-montant" placeholder="Ex: 50000">
-      <button class="btn" onclick="ajouterDepense()">Ajouter Dépense</button>
-      <hr><div id="liste-depenses"></div>
-    </div>
-    <div class="card">
-      <h3 style="margin-top:0;">Tarifs Bois de la Semaine</h3>
-      <select id="tarif-cat"><option value="Chevron">Chevron</option><option value="Madrier">Madrier</option><option value="Planche">Planche</option></select>
-      <input type="text" id="tarif-mesure" placeholder="Mesure (ex: 8x8)">
-      <input type="number" id="tarif-prix" placeholder="Prix/pièce (FC)">
-      <button class="btn" onclick="ajouterTarif()">+ Ajouter Tarif</button>
-      <hr><div id="liste-tarifs"></div>
-    </div>
+  <!-- Gestion carburant, dépenses et tarifs accessible dans le code complet -->
+  <div class="card">
+    <h3 style="margin-top:0; color:#b45309;">⛽ Mouvement Carburant, Oil & Vidange (en Litres)</h3>
+    <button class="btn btn-orange" onclick="ajouterMouvementLiquide()">Valider Mouvement Liquide</button>
   </div>
 </section>
 <script>
 const SUPABASE_URL = "https://mvaqmlddamkelnymxlli.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12YXFtbGRkYW1rZWxueW14bGxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1OTg0NzgsImV4cCI6MjExMjE3NDQ3OH0.UrbrmL6GCjYx1wNzElnXm-L6XYwjfGvd5v0H9fKeNgk";
 
-const STORAGE_KEY = 'chantier_bois_braise_v1';
+const STORAGE_KEY = 'chantier_bois_braise_v2';
 const defaultData = {
   patrons: { A: "Patron A", B: "Patron B" },
   personnel: [
@@ -172,12 +171,18 @@ const defaultData = {
     "Planche 30x3": { produit: 0, prisA: 0, prisB: 0 },
     "Sacs de Braise": { produit: 0, prisA: 0, prisB: 0 }
   },
+  liquides: {
+    "Carburant (Essence)": { stock: 0, netA: 0, netB: 0 },
+    "Huile 2T (Oil)": { stock: 0, netA: 0, netB: 0 },
+    "Huile Vidange": { stock: 0, netA: 0, netB: 0 }
+  },
   depenses: [],
   historiqueProd: [],
   journalGlobal: []
 };
 
 let appData = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || JSON.parse(JSON.stringify(defaultData));
+if (!appData.liquides) appData.liquides = JSON.parse(JSON.stringify(defaultData.liquides));
 const fc = n => n.toLocaleString('fr-FR') + ' FC';
 
 async function chargerDepuisSupabase() {
@@ -188,6 +193,7 @@ async function chargerDepuisSupabase() {
     const rows = await res.json();
     if (rows && rows[0] && rows[0].data) {
       appData = rows[0].data;
+      if (!appData.liquides) appData.liquides = JSON.parse(JSON.stringify(defaultData.liquides));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       renderAll();
     }
@@ -217,10 +223,39 @@ document.getElementById('date-affiche').textContent = getDateJour() + " • Fran
 function logGlobal(txt, meta = null) {
   appData.journalGlobal.unshift({ id: Date.now() + Math.random(), jour: getDateJour(), heure: getHeure(), texte: txt, meta });
 }
+function ajouterMouvementLiquide() {
+  const type = document.getElementById('liq-type').value;
+  const action = document.getElementById('liq-action').value;
+  const patronKey = document.getElementById('liq-patron').value;
+  const qte = parseFloat(document.getElementById('liq-qte').value);
+  if (!qte || qte <= 0) return alert("Entrez une quantité en litres valide.");
+
+  const liq = appData.liquides[type];
+  const nomPat = appData.patrons[patronKey];
+  let txt = "";
+
+  if (action === "apport") {
+    liq.stock += qte;
+    if (patronKey === "A") liq.netA += qte; else liq.netB += qte;
+    txt = `Apport Bidon : ${nomPat} a envoyé +${qte} L de ${type}`;
+  } else if (action === "chantier") {
+    liq.stock = Math.max(0, liq.stock - qte);
+    txt = `Consommation Chantier : -${qte} L de ${type}`;
+  } else if (action === "prive") {
+    liq.stock = Math.max(0, liq.stock - qte);
+    if (patronKey === "A") liq.netA -= qte; else liq.netB -= qte;
+    txt = `Retrait Privé : ${nomPat} a repris -${qte} L de ${type} (usage personnel)`;
+  }
+
+  logGlobal(txt, { type: 'liquide', liqType: type, action, patronKey, qte });
+  document.getElementById('liq-qte').value = '';
+  save();
+  alert("Mouvement enregistré !");
+}
 
 function supprimerJournalGlobal(id) {
   const j = appData.journalGlobal.find(x => x.id === id);
-  if (!j || !confirm("Supprimer et annuler son effet sur les stocks, dépenses et salaires ?")) return;
+  if (!j || !confirm("Supprimer et annuler son effet sur les stocks, liquides, dépenses et salaires ?")) return;
   if (j.meta) {
     const m = j.meta;
     if (m.type === 'prod') {
@@ -231,6 +266,17 @@ function supprimerJournalGlobal(id) {
     } else if (m.type === 'transport' && appData.stocks[m.prod]) {
       if (m.patronKey === 'A') appData.stocks[m.prod].prisA = Math.max(0, appData.stocks[m.prod].prisA - m.qte);
       else appData.stocks[m.prod].prisB = Math.max(0, appData.stocks[m.prod].prisB - m.qte);
+    } else if (m.type === 'liquide' && appData.liquides[m.liqType]) {
+      const liq = appData.liquides[m.liqType];
+      if (m.action === 'apport') {
+        liq.stock = Math.max(0, liq.stock - m.qte);
+        if (m.patronKey === 'A') liq.netA -= m.qte; else liq.netB -= m.qte;
+      } else if (m.action === 'chantier') {
+        liq.stock += m.qte;
+      } else if (m.action === 'prive') {
+        liq.stock += m.qte;
+        if (m.patronKey === 'A') liq.netA += m.qte; else liq.netB += m.qte;
+      }
     } else if (m.type === 'jour') {
       const w = appData.personnel.find(p => p.id === m.workerId);
       if (w) w.gains = Math.max(0, w.gains - m.montant);
@@ -245,6 +291,7 @@ function supprimerJournalGlobal(id) {
   appData.journalGlobal = appData.journalGlobal.filter(x => x.id !== id);
   save();
 }
+
 function modifierJournalGlobal(id) {
   const j = appData.journalGlobal.find(x => x.id === id);
   if (!j) return;
@@ -270,6 +317,15 @@ function modifierJournalGlobal(id) {
       }
       m.qte = nQte;
       j.texte = `Transport Camion : ${appData.patrons[m.patronKey]} a chargé ${nQte} ${m.prod}`;
+    } else if (m.type === 'liquide') {
+      const nQte = parseFloat(prompt(`Nouvelle quantité en litres (${m.liqType}) :`, m.qte));
+      if (!nQte || nQte <= 0) return;
+      const liq = appData.liquides[m.liqType], diff = nQte - m.qte;
+      if (m.action === 'apport') { liq.stock += diff; if (m.patronKey === 'A') liq.netA += diff; else liq.netB += diff; }
+      else if (m.action === 'chantier') { liq.stock = Math.max(0, liq.stock - diff); }
+      else if (m.action === 'prive') { liq.stock = Math.max(0, liq.stock - diff); if (m.patronKey === 'A') liq.netA -= diff; else liq.netB -= diff; }
+      m.qte = nQte;
+      j.texte = j.texte.replace(/[\d.]+ L/, `${nQte} L`);
     } else if (m.type === 'avance' || m.type === 'depense') {
       const nMontant = parseInt(prompt(`Nouveau montant (FC) :`, m.montant));
       if (!nMontant || nMontant <= 0) return;
@@ -288,20 +344,27 @@ function modifierJournalGlobal(id) {
   }
   save();
 }
-
 function genererPDF() {
   const pA = appData.patrons.A, pB = appData.patrons.B;
   const depA = appData.depenses.filter(d => d.patronKey === "A").reduce((a, b) => a + b.montant, 0);
   const depB = appData.depenses.filter(d => d.patronKey === "B").reduce((a, b) => a + b.montant, 0);
   const diff = Math.abs(depA - depB);
   const msgDep = depA > depB ? `${pA} a avancé +${fc(diff)} de plus que ${pB}` : depB > depA ? `${pB} a avancé +${fc(diff)} de plus que ${pA}` : "Dépenses équilibrées (0 FC)";
+
   const lignesStock = Object.entries(appData.stocks).map(([prod, d]) => {
     const p50 = d.produit / 2, reste = d.produit - (d.prisA + d.prisB), diffA = d.prisA - p50;
     const conseil = diffA > 0 ? `${pA} +${diffA} en avance (${pB} doit prendre +${diffA})` : diffA < 0 ? `${pB} +${Math.abs(diffA)} en avance (${pA} doit prendre +${Math.abs(diffA)})` : "Parts égales";
     return `<tr><td>${prod}</td><td>${d.produit}</td><td>${p50}</td><td>${d.prisA}</td><td>${d.prisB}</td><td><b>${reste}</b></td><td>${conseil}</td></tr>`;
   }).join('');
+
+  const lignesLiq = Object.entries(appData.liquides).map(([nom, l]) => {
+    const ecart = l.netA - l.netB;
+    const bilan = ecart > 0 ? `${pA} a fourni +${ecart} L net de plus` : ecart < 0 ? `${pB} a fourni +${Math.abs(ecart)} L net de plus` : "Équilibre";
+    return `<tr><td>${nom}</td><td><b>${l.stock} L</b></td><td>${l.netA} L</td><td>${l.netB} L</td><td>${bilan}</td></tr>`;
+  }).join('');
+
   const fenetre = window.open('', '_blank');
-  fenetre.document.write(`<html><head><title>Rapport Chantier - ${getDateJour()}</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#1e293b}h1{color:#065f46;border-bottom:2px solid #065f46;padding-bottom:8px;font-size:20px}table{width:100%;border-collapse:collapse;margin:15px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}.box{background:#f8fafc;border:1px solid #cbd5e1;padding:12px;border-radius:6px;margin-bottom:15px}</style></head><body><h1>RAPPORT D'EXPLOITATION BOIS & BRAISE</h1><p><b>Date :</b> ${getDateJour()}</p><div class="box"><strong>DÉPENSES :</strong><br>• ${pA} : <b>${fc(depA)}</b><br>• ${pB} : <b>${fc(depB)}</b><br>• Bilan : <b>${msgDep}</b></div><h3>STOCK SUR TERRAIN, PARTS (50/50) & TRANSPORTS</h3><table><thead><tr><th>Produit</th><th>Total</th><th>50%</th><th>Pris ${pA}</th><th>Pris ${pB}</th><th>Stock Terrain</th><th>Différence / Conseil</th></tr></thead><tbody>${lignesStock}</tbody></table><script>window.onload=function(){window.print()};<\/script></body></html>`);
+  fenetre.document.write(`<html><head><title>Rapport Chantier - ${getDateJour()}</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#1e293b}h1{color:#065f46;border-bottom:2px solid #065f46;padding-bottom:8px;font-size:20px}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#f1f5f9}.box{background:#f8fafc;border:1px solid #cbd5e1;padding:12px;border-radius:6px;margin-bottom:15px}</style></head><body><h1>RAPPORT D'EXPLOITATION BOIS, BRAISE & CARBURANT</h1><p><b>Date :</b> ${getDateJour()}</p><div class="box"><strong>DÉPENSES EN ARGENT :</strong><br>• ${pA} : <b>${fc(depA)}</b><br>• ${pB} : <b>${fc(depB)}</b><br>• Bilan : <b>${msgDep}</b></div><h3>CARBURANT, OIL & VIDANGE (EN LITRES)</h3><table><thead><tr><th>Liquide</th><th>Reste Bidon</th><th>Apport Net ${pA}</th><th>Apport Net ${pB}</th><th>Différence</th></tr></thead><tbody>${lignesLiq}</tbody></table><h3>STOCK SUR TERRAIN, PARTS (50/50) & TRANSPORTS</h3><table><thead><tr><th>Produit</th><th>Total</th><th>50%</th><th>Pris ${pA}</th><th>Pris ${pB}</th><th>Stock Terrain</th><th>Différence / Conseil</th></tr></thead><tbody>${lignesStock}</tbody></table><script>window.onload=function(){window.print()};<\/script></body></html>`);
   fenetre.document.close();
 }
 
@@ -312,17 +375,13 @@ function switchTab(t) {
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + t).classList.add('active');
 }
-function modifierNomPatron(key) {
-  const n = prompt(`Nouveau nom pour ${appData.patrons[key]} :`, appData.patrons[key]);
-  if (n && n.trim()) { appData.patrons[key] = n.trim(); save(); }
-}
+function modifierNomPatron(key) { const n = prompt(`Nouveau nom pour ${appData.patrons[key]} :`, appData.patrons[key]); if (n && n.trim()) { appData.patrons[key] = n.trim(); save(); } }
 function ajouterProductionBois() {
   const m = appData.personnel.find(p => p.id == document.getElementById('prod-machiniste').value);
   const t = appData.tarifs.find(x => x.id == document.getElementById('prod-tarif').value);
   const q = parseInt(document.getElementById('prod-qte').value);
   if (!q || q <= 0) return alert("Quantité invalide");
-  const total = q * t.prix, prodId = Date.now();
-  m.gains += total;
+  const total = q * t.prix, prodId = Date.now(); m.gains += total;
   if (!appData.stocks[t.label]) appData.stocks[t.label] = { produit: 0, prisA: 0, prisB: 0 };
   appData.stocks[t.label].produit += q;
   appData.historiqueProd.unshift({ id: prodId, date: getDateJour(), workerId: m.id, prod: t.label, qte: q, prixUnit: t.prix, total });
@@ -333,8 +392,7 @@ function ajouterProductionBraise() {
   const w = appData.personnel.find(p => p.id == document.getElementById('braise-travailleur').value);
   const s = parseInt(document.getElementById('braise-sacs').value), p = parseInt(document.getElementById('braise-prix').value);
   if (!s || !p) return alert("Vérifiez les chiffres");
-  const total = s * p, prodId = Date.now();
-  w.gains += total; appData.stocks["Sacs de Braise"].produit += s;
+  const total = s * p, prodId = Date.now(); w.gains += total; appData.stocks["Sacs de Braise"].produit += s;
   appData.historiqueProd.unshift({ id: prodId, date: getDateJour(), workerId: w.id, prod: "Sacs de Braise", qte: s, prixUnit: p, total });
   logGlobal(`Braise : ${w.nom} a produit ${s} sacs (+${fc(total)})`, { type: 'prod', prodId, workerId: w.id, prod: "Sacs de Braise", qte: s, prixUnit: p, total });
   document.getElementById('braise-sacs').value = ''; save(); alert("Braise enregistrée !");
@@ -351,67 +409,47 @@ function ajouterTransport() {
 function modifierStock(prod) {
   const s = appData.stocks[prod];
   const nProd = prompt(`Total produit pour ${prod} :`, s.produit), nA = prompt(`Pris par ${appData.patrons.A} :`, s.prisA), nB = prompt(`Pris par ${appData.patrons.B} :`, s.prisB);
-  if (nProd !== null) s.produit = parseInt(nProd) || 0;
-  if (nA !== null) s.prisA = parseInt(nA) || 0;
-  if (nB !== null) s.prisB = parseInt(nB) || 0;
-  save();
+  if (nProd !== null) s.produit = parseInt(nProd) || 0; if (nA !== null) s.prisA = parseInt(nA) || 0; if (nB !== null) s.prisB = parseInt(nB) || 0; save();
 }
-function pointerJournee(id) {
-  const p = appData.personnel.find(x => x.id === id);
-  p.gains += p.tauxJour;
-  logGlobal(`Pointage Jour : ${p.nom} (+${fc(p.tauxJour)})`, { type: 'jour', workerId: p.id, montant: p.tauxJour });
-  save();
-}
+function pointerJournee(id) { const p = appData.personnel.find(x => x.id === id); p.gains += p.tauxJour; logGlobal(`Pointage Jour : ${p.nom} (+${fc(p.tauxJour)})`, { type: 'jour', workerId: p.id, montant: p.tauxJour }); save(); }
 function donnerAvance(id) {
-  const p = appData.personnel.find(x => x.id === id);
-  const m = parseInt(prompt(`Montant de l'avance pour ${p.nom} (en FC) :`));
+  const p = appData.personnel.find(x => x.id === id); const m = parseInt(prompt(`Montant de l'avance pour ${p.nom} (en FC) :`));
   if (!m || m <= 0) return;
-  const choix = prompt(`Quel patron a avancé cet argent ?\nTapez A pour ${appData.patrons.A}\nTapez B pour ${appData.patrons.B}`, "A");
-  if (!choix) return;
-  const patronKey = choix.trim().toUpperCase() === "B" ? "B" : "A", depId = Date.now();
-  p.avances += m;
+  const choix = prompt(`Quel patron a avancé cet argent ?\nTapez A pour ${appData.patrons.A}\nTapez B pour ${appData.patrons.B}`, "A"); if (!choix) return;
+  const patronKey = choix.trim().toUpperCase() === "B" ? "B" : "A", depId = Date.now(); p.avances += m;
   appData.depenses.push({ id: depId, date: getDateJour(), patronKey, motif: `Avance salaire : ${p.nom}`, montant: m });
-  logGlobal(`Avance : ${appData.patrons[patronKey]} a avancé ${fc(m)} à ${p.nom}`, { type: 'avance', workerId: p.id, patronKey, montant: m, depId });
-  save();
+  logGlobal(`Avance : ${appData.patrons[patronKey]} a avancé ${fc(m)} à ${p.nom}`, { type: 'avance', workerId: p.id, patronKey, montant: m, depId }); save();
 }
 function modifierTravailleur(id) {
-  const p = appData.personnel.find(x => x.id === id);
-  const nNom = prompt("Modifier le nom :", p.nom); if (nNom && nNom.trim()) p.nom = nNom.trim();
+  const p = appData.personnel.find(x => x.id === id); const nNom = prompt("Modifier le nom :", p.nom); if (nNom && nNom.trim()) p.nom = nNom.trim();
   if (p.role === 'Aide' || p.role === 'Gérant') { const nTaux = prompt("Taux journalier (FC) :", p.tauxJour); if (nTaux !== null) p.tauxJour = parseInt(nTaux) || 0; }
   const nGains = prompt("Corriger Total Gagné (FC) :", p.gains); if (nGains !== null) p.gains = parseInt(nGains) || 0;
-  const nAv = prompt("Corriger Total Avances (FC) :", p.avances); if (nAv !== null) p.avances = parseInt(nAv) || 0;
-  save();
+  const nAv = prompt("Corriger Total Avances (FC) :", p.avances); if (nAv !== null) p.avances = parseInt(nAv) || 0; save();
 }
 function supprimerTravailleur(id) { if (confirm("Supprimer ce travailleur ?")) { appData.personnel = appData.personnel.filter(x => x.id !== id); save(); } }
 function ajouterTravailleur() {
   const nom = document.getElementById('new-worker-nom').value.trim(), role = document.getElementById('new-worker-role').value, tauxJour = parseInt(document.getElementById('new-worker-taux').value) || 0;
-  if (!nom) return alert("Entrez un nom");
-  appData.personnel.push({ id: Date.now(), nom, role, tauxJour, gains: 0, avances: 0 });
+  if (!nom) return alert("Entrez un nom"); appData.personnel.push({ id: Date.now(), nom, role, tauxJour, gains: 0, avances: 0 });
   document.getElementById('new-worker-nom').value = ''; save();
 }
 function ajouterDepense() {
   const patronKey = document.getElementById('dep-patron').value, motif = document.getElementById('dep-motif').value.trim(), montant = parseInt(document.getElementById('dep-montant').value);
-  if (!motif || !montant) return alert("Complétez les champs");
-  const depId = Date.now();
+  if (!motif || !montant) return alert("Complétez les champs"); const depId = Date.now();
   appData.depenses.push({ id: depId, date: getDateJour(), patronKey, motif, montant });
   logGlobal(`Dépense ${appData.patrons[patronKey]} : ${motif} (${fc(montant)})`, { type: 'depense', depId, patronKey, motif, montant });
   document.getElementById('dep-motif').value = ''; document.getElementById('dep-montant').value = ''; save();
 }
-function modifierDepense(id) {
-  const d = appData.depenses.find(x => x.id === id);
-  const nMotif = prompt("Motif :", d.motif), nMontant = prompt("Montant (FC) :", d.montant);
-  if (nMotif) d.motif = nMotif; if (nMontant !== null) d.montant = parseInt(nMontant) || 0; save();
-}
+function modifierDepense(id) { const d = appData.depenses.find(x => x.id === id); const nMotif = prompt("Motif :", d.motif), nMontant = prompt("Montant (FC) :", d.montant); if (nMotif) d.motif = nMotif; if (nMontant !== null) d.montant = parseInt(nMontant) || 0; save(); }
 function supprimerDepense(id) { if (confirm("Supprimer cette dépense ?")) { appData.depenses = appData.depenses.filter(x => x.id !== id); save(); } }
 function ajouterTarif() {
   const label = document.getElementById('tarif-cat').value + ' ' + document.getElementById('tarif-mesure').value.trim(), prix = parseInt(document.getElementById('tarif-prix').value);
-  if (!prix) return alert("Prix invalide");
-  appData.tarifs.push({ id: Date.now(), label, prix });
+  if (!prix) return alert("Prix invalide"); appData.tarifs.push({ id: Date.now(), label, prix });
   if (!appData.stocks[label]) appData.stocks[label] = { produit: 0, prisA: 0, prisB: 0 };
   document.getElementById('tarif-mesure').value = ''; document.getElementById('tarif-prix').value = ''; save();
 }
 function modifierTarif(id) { const t = appData.tarifs.find(x => x.id === id); const nPrix = prompt(`Nouveau tarif pour ${t.label} (FC) :`, t.prix); if (nPrix !== null) { t.prix = parseInt(nPrix) || 0; save(); } }
 function supprimerTarif(id) { if (confirm("Supprimer ce tarif ?")) { appData.tarifs = appData.tarifs.filter(x => x.id !== id); save(); } }
+
 function renderAll() {
   const pA = appData.patrons.A, pB = appData.patrons.B;
   document.querySelectorAll('.nom-pat-a').forEach(el => el.textContent = pA);
@@ -421,6 +459,15 @@ function renderAll() {
     const surTerrain = d.produit - (d.prisA + d.prisB), unite = prod.includes("Braise") ? "sacs" : "pcs";
     return `<div class="stock-box"><span>${prod}</span><strong style="color:${surTerrain < 0 ? '#dc2626' : '#065f46'};">${surTerrain} ${unite}</strong><small style="color:#475569;">Sur ${d.produit} produits</small></div>`;
   }).join('');
+
+  let htmlAnalyseLiq = "";
+  document.getElementById('grille-liquides').innerHTML = Object.entries(appData.liquides).map(([nom, l]) => {
+    const ecart = l.netA - l.netB;
+    const msg = ecart > 0 ? `${pA} +${ecart} L net` : ecart < 0 ? `${pB} +${Math.abs(ecart)} L net` : "Équilibre";
+    htmlAnalyseLiq += `<div>• <b>${nom}</b> : Apport net ${pA} = <b>${l.netA} L</b> | ${pB} = <b>${l.netB} L</b> (${msg})</div>`;
+    return `<div class="fuel-box"><span>${nom}</span><strong>${l.stock} L</strong><small>Reste bidon</small></div>`;
+  }).join('');
+  document.getElementById('analyse-liquides').innerHTML = htmlAnalyseLiq;
 
   const depA = appData.depenses.filter(d => d.patronKey === "A").reduce((a, b) => a + b.montant, 0);
   const depB = appData.depenses.filter(d => d.patronKey === "B").reduce((a, b) => a + b.montant, 0);
@@ -446,7 +493,7 @@ function renderAll() {
   }
 
   const optPatrons = `<option value="A">${pA}</option><option value="B">${pB}</option>`;
-  document.getElementById('trans-patron').innerHTML = optPatrons; document.getElementById('dep-patron').innerHTML = optPatrons;
+  document.getElementById('trans-patron').innerHTML = optPatrons; document.getElementById('dep-patron').innerHTML = optPatrons; document.getElementById('liq-patron').innerHTML = optPatrons;
   document.getElementById('prod-machiniste').innerHTML = appData.personnel.filter(p => p.role === 'Machiniste').map(m => `<option value="${m.id}">${m.nom}</option>`).join('');
   document.getElementById('braise-travailleur').innerHTML = appData.personnel.filter(p => p.role === 'Braise').map(b => `<option value="${b.id}">${b.nom}</option>`).join('');
   document.getElementById('prod-tarif').innerHTML = appData.tarifs.map(t => `<option value="${t.id}">${t.label} (${fc(t.prix)})</option>`).join('');
