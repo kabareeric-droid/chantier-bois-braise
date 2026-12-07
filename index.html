@@ -87,26 +87,6 @@
   </div>
 </section>
 
-<section id="view-production" class="hidden">
-  <div class="grid2">
-    <div class="card">
-      <h3 style="margin-top:0;">Coupe de Bois</h3>
-      <label>Machiniste</label><select id="prod-machiniste"></select>
-      <label>Pièce & Mesure</label><select id="prod-tarif"></select>
-      <label>Quantité obtenue</label><input type="number" id="prod-qte" placeholder="Ex: 15">
-      <button class="btn" onclick="ajouterProductionBois()">Valider Coupe Bois</button>
-    </div>
-    <div class="card">
-      <h3 style="margin-top:0;">Production Braise</h3>
-      <label>Travailleur Braise</label><select id="braise-travailleur"></select>
-      <label>Nombre de sacs</label><input type="number" id="braise-sacs" placeholder="Ex: 10">
-      <label>Tarif par sac (FC)</label><input type="number" id="braise-prix" placeholder="Ex: 2500">
-      <button class="btn btn-orange" onclick="ajouterProductionBraise()">Valider Braise</button>
-    </div>
-  </div>
-  <div class="card"><h4 style="margin-top:0;">Saisies Bois & Braise (Modifiable)</h4><div id="historique-prod"></div></div>
-</section>
-<!-- Bloc 3 : Sections pour le transport, la paie des travailleurs et les dépenses/carburant -->
 <section id="view-transport" class="hidden">
   <div class="card" style="max-width:450px;">
     <h3 style="margin-top:0;">Chargement Camion Patron</h3>
@@ -135,12 +115,55 @@
     </table>
   </div>
 </section>
-
 <section id="view-depenses" class="hidden">
-  <!-- Gestion carburant, dépenses et tarifs accessible dans le code complet -->
   <div class="card">
     <h3 style="margin-top:0; color:#b45309;">⛽ Mouvement Carburant, Oil & Vidange (en Litres)</h3>
+    <div class="grid3">
+      <div>
+        <label>Liquide</label>
+        <select id="liq-type">
+          <option value="Carburant (Essence)">Carburant (Essence)</option>
+          <option value="Huile 2T (Oil)">Huile 2T (Oil)</option>
+          <option value="Huile Vidange">Huile Vidange</option>
+        </select>
+      </div>
+      <div>
+        <label>Type d'opération</label>
+        <select id="liq-action">
+          <option value="apport">Apport Bidon (+ Litres)</option>
+          <option value="chantier">Consommation Chantier (- Litres)</option>
+          <option value="prive">Retrait Privé Patron (- Litres)</option>
+        </select>
+      </div>
+      <div>
+        <label>Patron concerné</label>
+        <select id="liq-patron"></select>
+      </div>
+      <div>
+        <label>Quantité (Litres)</label>
+        <input type="number" step="0.5" id="liq-qte" placeholder="Ex: 20">
+      </div>
+    </div>
     <button class="btn btn-orange" onclick="ajouterMouvementLiquide()">Valider Mouvement Liquide</button>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0;">Nouvelle Dépense (en FC)</h3>
+      <label>Payé par</label><select id="dep-patron"></select>
+      <label>Motif</label><input type="text" id="dep-motif" placeholder="Ex: Chaîne, Lime...">
+      <label>Montant (FC)</label><input type="number" id="dep-montant" placeholder="Ex: 50000">
+      <button class="btn" onclick="ajouterDepense()">Ajouter Dépense</button>
+      <hr><div id="liste-depenses"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Tarifs Bois de la Semaine</h3>
+      <select id="tarif-cat"><option value="Chevron">Chevron</option><option value="Madrier">Madrier</option><option value="Planche">Planche</option></select>
+      <input type="text" id="tarif-mesure" placeholder="Mesure (ex: 8x8)">
+      <input type="number" id="tarif-prix" placeholder="Prix/pièce (FC)">
+      <button class="btn" onclick="ajouterTarif()">+ Ajouter Tarif</button>
+      <hr><div id="liste-tarifs"></div>
+    </div>
   </div>
 </section>
 <script>
