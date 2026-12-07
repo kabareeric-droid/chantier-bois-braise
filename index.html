@@ -87,6 +87,25 @@
   </div>
 </section>
 
+<section id="view-production" class="hidden">
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0;">Coupe de Bois</h3>
+      <label>Machiniste</label><select id="prod-machiniste"></select>
+      <label>Pièce & Mesure</label><select id="prod-tarif"></select>
+      <label>Quantité obtenue</label><input type="number" id="prod-qte" placeholder="Ex: 15">
+      <button class="btn" onclick="ajouterProductionBois()">Valider Coupe Bois</button>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Production Braise</h3>
+      <label>Travailleur Braise</label><select id="braise-travailleur"></select>
+      <label>Nombre de sacs</label><input type="number" id="braise-sacs" placeholder="Ex: 10">
+      <label>Tarif par sac (FC)</label><input type="number" id="braise-prix" placeholder="Ex: 2500">
+      <button class="btn btn-orange" onclick="ajouterProductionBraise()">Valider Braise</button>
+    </div>
+  </div>
+  <div class="card"><h4 style="margin-top:0;">Saisies Bois & Braise (Modifiable)</h4><div id="historique-prod"></div></div>
+</section>
 <section id="view-transport" class="hidden">
   <div class="card" style="max-width:450px;">
     <h3 style="margin-top:0;">Chargement Camion Patron</h3>
@@ -115,6 +134,7 @@
     </table>
   </div>
 </section>
+
 <section id="view-depenses" class="hidden">
   <div class="card">
     <h3 style="margin-top:0; color:#b45309;">⛽ Mouvement Carburant, Oil & Vidange (en Litres)</h3>
@@ -246,6 +266,7 @@ document.getElementById('date-affiche').textContent = getDateJour() + " • Fran
 function logGlobal(txt, meta = null) {
   appData.journalGlobal.unshift({ id: Date.now() + Math.random(), jour: getDateJour(), heure: getHeure(), texte: txt, meta });
 }
+
 function ajouterMouvementLiquide() {
   const type = document.getElementById('liq-type').value;
   const action = document.getElementById('liq-action').value;
@@ -275,7 +296,6 @@ function ajouterMouvementLiquide() {
   save();
   alert("Mouvement enregistré !");
 }
-
 function supprimerJournalGlobal(id) {
   const j = appData.journalGlobal.find(x => x.id === id);
   if (!j || !confirm("Supprimer et annuler son effet sur les stocks, liquides, dépenses et salaires ?")) return;
@@ -291,15 +311,9 @@ function supprimerJournalGlobal(id) {
       else appData.stocks[m.prod].prisB = Math.max(0, appData.stocks[m.prod].prisB - m.qte);
     } else if (m.type === 'liquide' && appData.liquides[m.liqType]) {
       const liq = appData.liquides[m.liqType];
-      if (m.action === 'apport') {
-        liq.stock = Math.max(0, liq.stock - m.qte);
-        if (m.patronKey === 'A') liq.netA -= m.qte; else liq.netB -= m.qte;
-      } else if (m.action === 'chantier') {
-        liq.stock += m.qte;
-      } else if (m.action === 'prive') {
-        liq.stock += m.qte;
-        if (m.patronKey === 'A') liq.netA += m.qte; else liq.netB += m.qte;
-      }
+      if (m.action === 'apport') { liq.stock = Math.max(0, liq.stock - m.qte); if (m.patronKey === 'A') liq.netA -= m.qte; else liq.netB -= m.qte; }
+      else if (m.action === 'chantier') { liq.stock += m.qte; }
+      else if (m.action === 'prive') { liq.stock += m.qte; if (m.patronKey === 'A') liq.netA += m.qte; else liq.netB += m.qte; }
     } else if (m.type === 'jour') {
       const w = appData.personnel.find(p => p.id === m.workerId);
       if (w) w.gains = Math.max(0, w.gains - m.montant);
@@ -472,7 +486,6 @@ function ajouterTarif() {
 }
 function modifierTarif(id) { const t = appData.tarifs.find(x => x.id === id); const nPrix = prompt(`Nouveau tarif pour ${t.label} (FC) :`, t.prix); if (nPrix !== null) { t.prix = parseInt(nPrix) || 0; save(); } }
 function supprimerTarif(id) { if (confirm("Supprimer ce tarif ?")) { appData.tarifs = appData.tarifs.filter(x => x.id !== id); save(); } }
-
 function renderAll() {
   const pA = appData.patrons.A, pB = appData.patrons.B;
   document.querySelectorAll('.nom-pat-a').forEach(el => el.textContent = pA);
